@@ -1,10 +1,12 @@
 /**
- * CineSrc Stremio-compatible addon for Nuvio.
- * Returns CineSrc's documented embed page as externalUrl only.
+ * Multi-provider Stremio-compatible addon for Nuvio.
+ * Returns documented provider embed pages as externalUrl values only.
  * IMDb IDs are resolved through Cinemeta metadata; no TMDB API key is required.
  * This does not extract streams or bypass access controls.
  */
 const CINESRC_BASE = "https://cinesrc.st";
+const VIDRIFT_BASE = "https://embed.vidrift.net";
+const VIDSRC_BASE = "https://vidsrc.mov";
 const CINEMETA_BASE = "https://v3-cinemeta.strem.io";
 const META_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const metaCache = new Map();
@@ -84,9 +86,9 @@ async function resolveImdbToTmdb(type, imdbId) {
 function manifest() {
   return {
     id: "org.retroidpocketfive.cinesrc",
-    version: "1.1.0",
-    name: "CineSrc External Player",
-    description: "Opens CineSrc's documented embed player in the system browser.",
+    version: "1.2.0",
+    name: "CineSrc, VidRift & VidSrc",
+    description: "Documented external embed players for movies and TV.",
     resources: ["stream"],
     types: ["movie", "series"],
     idPrefixes: ["tmdb:", "tt"],
@@ -95,8 +97,52 @@ function manifest() {
   };
 }
 
-function streamResponse(stream) {
-  return json({ streams: stream ? [stream] : [] });
+function streamResponse(streams = []) {
+  return json({ streams });
+}
+
+function movieStreams(tmdbId) {
+  const id = encodeURIComponent(tmdbId);
+  return [
+    {
+      name: "CineSrc",
+      description: "Opens the CineSrc movie embed in your browser.",
+      externalUrl: CINESRC_BASE + "/embed/movie/" + id
+    },
+    {
+      name: "VidRift",
+      description: "Opens the VidRift movie embed in your browser.",
+      externalUrl: VIDRIFT_BASE + "/embed/movie/" + id
+    },
+    {
+      name: "VidSrc",
+      description: "Opens the VidSrc movie embed in your browser.",
+      externalUrl: VIDSRC_BASE + "/embed/movie/" + id
+    }
+  ];
+}
+
+function episodeStreams(tmdbId, season, episode) {
+  const id = encodeURIComponent(tmdbId);
+  const s = encodeURIComponent(season);
+  const e = encodeURIComponent(episode);
+  return [
+    {
+      name: "CineSrc",
+      description: "Opens the CineSrc episode embed in your browser.",
+      externalUrl: CINESRC_BASE + "/embed/tv/" + id + "?s=" + s + "&e=" + e
+    },
+    {
+      name: "VidRift",
+      description: "Opens the VidRift episode embed in your browser.",
+      externalUrl: VIDRIFT_BASE + "/embed/tv/" + id + "/" + s + "/" + e
+    },
+    {
+      name: "VidSrc",
+      description: "Opens the VidSrc episode embed in your browser.",
+      externalUrl: VIDSRC_BASE + "/embed/tv/" + id + "/" + s + "/" + e
+    }
+  ];
 }
 
 export default {
@@ -119,37 +165,26 @@ export default {
     try {
       rawId = decodeURIComponent(match[2]);
     } catch {
-      return streamResponse(null);
+      return streamResponse();
     }
 
     if (match[1] === "movie") {
       const parsed = parseMovieId(rawId);
-      if (!parsed || !parsed.id) return streamResponse(null);
+      if (!parsed || !parsed.id) return streamResponse();
       const tmdbId = parsed.kind === "imdb"
         ? await resolveImdbToTmdb("movie", parsed.id)
         : parsed.id;
-      if (!tmdbId) return streamResponse(null);
-      return streamResponse({
-        name: "CineSrc",
-        description: "Opens the CineSrc movie player in your browser.",
-        externalUrl: CINESRC_BASE + "/embed/movie/" + encodeURIComponent(tmdbId)
-      });
+      if (!tmdbId) return streamResponse();
+      return streamResponse(movieStreams(tmdbId));
     }
 
     const episode = parseSeriesId(rawId);
-    if (!episode) return streamResponse(null);
+    if (!episode) return streamResponse();
     const tmdbId = episode.kind === "imdb"
       ? await resolveImdbToTmdb("series", episode.id)
       : episode.id;
-    if (!tmdbId) return streamResponse(null);
+    if (!tmdbId) return streamResponse();
 
-    const embed = new URL(CINESRC_BASE + "/embed/tv/" + encodeURIComponent(tmdbId));
-    embed.searchParams.set("s", episode.season);
-    embed.searchParams.set("e", episode.episode);
-    return streamResponse({
-      name: "CineSrc",
-      description: "Opens the CineSrc episode player in your browser.",
-      externalUrl: embed.toString()
-    });
+    return streamResponse(episodeStreams(tmdbId, episode.season, episode.episode));
   }
 };
