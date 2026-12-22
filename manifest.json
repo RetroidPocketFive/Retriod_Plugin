@@ -1,0 +1,16 @@
+{
+  "name": "Archive Classics",
+  "version": "1.0.0",
+  "scrapers": [
+    {
+      "id": "internetarchive",
+      "name": "Internet Archive",
+      "description": "Public domain and openly licensed movies from archive.org",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": ["movie"],
+      "filename": "providers/internetarchive.js",
+      "enabled": true
+    }
+  ]
+}
