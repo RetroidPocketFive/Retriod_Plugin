@@ -438,7 +438,7 @@ export default {
         status: "running", manifest: new URL("/manifest.json", url.origin).toString() });
       return json({ error: "Not found" }, 404);
     } catch (error) {
-      return json({ error: "Dailymotion request failed",
+      return json({ error: "Retriod_Plugin request failed",
         detail: cleanText(error && error.message ? error.message : "Unknown error", 300) }, 502);
     }
   }
