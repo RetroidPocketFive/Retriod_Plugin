@@ -1,5 +1,5 @@
-const ADDON_ID = "org.retroidpocketfive.retri odplugin".replace(" ", "");
-const ADDON_VERSION = "0.4.4";
+const ADDON_ID = "org.retroidpocketfive.cinesrc";
+const ADDON_VERSION = "1.3.0";
 const API_BASE = "https://api.dailymotion.com";
 const CINESRC_BASE = "https://cinesrc.st";
 const VIDRIFT_BASE = "https://embed.vidrift.net";
@@ -247,7 +247,7 @@ async function handleEmbedWaveRedirect(type, rawId, season, episode) {
   return new Response(null, { status: 302, headers: { location: "https://embedwave.cc" + path } });
 }
 
-function handleStream(type, rawId, origin) {
+async function handleStream(type, rawId, origin) {
   const id = decodePathId(rawId);
   if (type === "movie" && id.startsWith("dm_")) {
     const videoId = videoIdFromMetaId(id);
@@ -339,22 +339,26 @@ function handleStream(type, rawId, origin) {
     });
   }
 
-  // Preserve the three existing external-player integrations.
-  const legacyId = encodeURIComponent(player.tmdbId || player.playerId);
-  if (type === "movie") {
-    streams.push(
-      { name: "CineSrc", title: "Open CineSrc movie player", externalUrl: CINESRC_BASE + "/embed/movie/" + legacyId },
-      { name: "VidRift", title: "Open VidRift movie player", externalUrl: VIDRIFT_BASE + "/embed/movie/" + legacyId },
-      { name: "VidSrc", title: "Open VidSrc movie player", externalUrl: VIDSRC_BASE + "/embed/movie/" + legacyId }
-    );
-  } else {
-    const s = encodeURIComponent(player.season);
-    const e = encodeURIComponent(player.episode);
-    streams.push(
-      { name: "CineSrc", title: "Open CineSrc episode player", externalUrl: CINESRC_BASE + "/embed/tv/" + legacyId + "?s=" + s + "&e=" + e },
-      { name: "VidRift", title: "Open VidRift episode player", externalUrl: VIDRIFT_BASE + "/embed/tv/" + legacyId + "/" + s + "/" + e },
-      { name: "VidSrc", title: "Open VidSrc episode player", externalUrl: VIDSRC_BASE + "/embed/tv/" + legacyId + "/" + s + "/" + e }
-    );
+  // Preserve the three existing providers. These endpoints use TMDB IDs;
+  // resolve IMDb IDs before adding their links.
+  const legacyTmdbId = player.tmdbId || await resolveTmdbIdFromImdb(player.playerId, type);
+  if (legacyTmdbId) {
+    const legacyId = encodeURIComponent(legacyTmdbId);
+    if (type === "movie") {
+      streams.push(
+        { name: "CineSrc", title: "Open CineSrc movie player", externalUrl: CINESRC_BASE + "/embed/movie/" + legacyId },
+        { name: "VidRift", title: "Open VidRift movie player", externalUrl: VIDRIFT_BASE + "/embed/movie/" + legacyId },
+        { name: "VidSrc", title: "Open VidSrc movie player", externalUrl: VIDSRC_BASE + "/embed/movie/" + legacyId }
+      );
+    } else {
+      const s = encodeURIComponent(player.season);
+      const e = encodeURIComponent(player.episode);
+      streams.push(
+        { name: "CineSrc", title: "Open CineSrc episode player", externalUrl: CINESRC_BASE + "/embed/tv/" + legacyId + "?s=" + s + "&e=" + e },
+        { name: "VidRift", title: "Open VidRift episode player", externalUrl: VIDRIFT_BASE + "/embed/tv/" + legacyId + "/" + s + "/" + e },
+        { name: "VidSrc", title: "Open VidSrc episode player", externalUrl: VIDSRC_BASE + "/embed/tv/" + legacyId + "/" + s + "/" + e }
+      );
+    }
   }
 
   // Videasy.ws documents this embed URL pattern for movies and TV episodes.
