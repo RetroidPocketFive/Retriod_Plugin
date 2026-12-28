@@ -1,0 +1,37 @@
+{
+  "id": "org.retroidpocketfive.cinesrc",
+  "version": "1.3.0",
+  "name": "Retriod_Plugin",
+  "description": "Retriod_Plugin: Dailymotion search plus external movie and TV players.",
+  "resources": [
+    "catalog",
+    {
+      "name": "meta",
+      "types": ["movie"],
+      "idPrefixes": ["dm_"]
+    },
+    {
+      "name": "stream",
+      "types": ["movie", "series"],
+      "idPrefixes": ["dm_", "tmdb:", "tt"]
+    }
+  ],
+  "types": ["movie", "series"],
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "dailymotion-search",
+      "name": "Dailymotion",
+      "extra": [
+        {
+          "name": "search",
+          "isRequired": true
+        }
+      ]
+    }
+  ],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}
