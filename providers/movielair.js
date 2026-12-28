@@ -1,0 +1,73 @@
+// MovieLair local scraper for Nuvio.
+// This provider does NOT decrypt, unwrap, or bypass protected players.
+// It only returns publicly exposed direct media URLs found in the fetched page HTML.
+// If the site serves only an iframe/player page, this provider correctly returns [].
+
+var BASE = "https://movielair.xin";
+var UA = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
+
+function pageUrl(id) { return BASE + '/movie/' + id + '/'; }
+
+
+
+function extractDirectUrls(html) {
+  if (typeof html !== 'string' || !html) return [];
+  // Normalize common HTML/JavaScript escaping, without decoding encrypted payloads.
+  var text = html.replace(/\\\//g, '/')
+    .replace(/&amp;/gi, '&')
+    .replace(/\\u0026/gi, '&')
+    .replace(/\\u003d/gi, '=')
+    .replace(/\\u002f/gi, '/');
+  var re = /https?:\\?\/\\?\/[^"'\\s<>\\\\]+?\\?\.(?:m3u8|mp4|mpd)(?:\\?\?[^"'\\s<>\\\\]*)?/gi;
+  var found = [];
+  var match;
+  while ((match = re.exec(text)) !== null) {
+    var value = match[0].replace(/\\\//g, '/').replace(/\\u0026/gi, '&');
+    value = value.replace(/[),;]+$/, '');
+    if (found.indexOf(value) === -1) found.push(value);
+  }
+  return found;
+}
+
+function fetchDirect(page) {
+  if (!page) return Promise.resolve([]);
+  return fetch(page, {
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Referer': BASE + '/'
+    }
+  }).then(function (response) {
+    if (!response.ok) throw new Error('Provider page HTTP ' + response.status);
+    return response.text();
+  }).then(function (html) {
+    return extractDirectUrls(html).map(function (url, index) {
+      var ext = (url.match(/\\.(m3u8|mp4|mpd)(?:[?#]|$)/i) || [,'stream'])[1].toUpperCase();
+      return {
+        name: "MovieLair",
+        title: 'Public direct ' + ext + ' URL' + (index ? ' #' + (index + 1) : ''),
+        url: url,
+        quality: 'Unknown',
+        headers: { 'User-Agent': UA, 'Referer': BASE + '/' }
+      };
+    });
+  }).catch(function (error) {
+    console.log('[movielair] ' + (error && error.message ? error.message : error));
+    return [];
+  });
+}
+
+function getStreams(tmdbId, mediaType, seasonNum, episodeNum) {
+  var id = String(tmdbId || '').replace(/[^0-9]/g, '');
+  if (!id) return Promise.resolve([]);
+  var type = mediaType === 'tv' || mediaType === 'series' ? 'tv' : 'movie';
+  if (["movie"].indexOf(type) === -1) return Promise.resolve([]);
+  if (type === 'tv' && (!Number(seasonNum) || !Number(episodeNum))) return Promise.resolve([]);
+  return fetchDirect(pageUrl(id, type, seasonNum, episodeNum));
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { getStreams: getStreams };
+} else {
+  global.getStreams = getStreams;
+}
