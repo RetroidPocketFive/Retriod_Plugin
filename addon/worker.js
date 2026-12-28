@@ -87,8 +87,8 @@ function manifest() {
   return {
     id: "org.retroidpocketfive.cinesrc",
     version: "1.2.0",
-    name: "CineSrc, VidRift & VidSrc",
-    description: "Documented external embed players for movies and TV.",
+    name: "Retriod_Plugin",
+    description: "Retriod_Plugin external-player integrations for movies and TV.",
     resources: ["stream"],
     types: ["movie", "series"],
     idPrefixes: ["tmdb:", "tt"],
