@@ -42,7 +42,7 @@ function fetchDirect(page) {
     return response.text();
   }).then(function (html) {
     return extractDirectUrls(html).map(function (url, index) {
-      var ext = (url.match(/\\.(m3u8|mp4|mpd)(?:[?#]|$)/i) || [,'stream'])[1].toUpperCase();
+      var ext = (url.match(/\.(m3u8|mp4|mpd)(?:[?#]|$)/i) || [,'stream'])[1].toUpperCase();
       return {
         name: "Videasy.ws",
         title: 'Public direct ' + ext + ' URL' + (index ? ' #' + (index + 1) : ''),
