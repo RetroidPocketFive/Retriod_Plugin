@@ -1,6 +1,6 @@
 {
-  "name": "Archive Classics",
-  "version": "1.0.1",
+  "name": "Retroid Plugin",
+  "version": "1.1.0",
   "scrapers": [
     {
       "id": "internetarchive",
@@ -8,8 +8,97 @@
       "description": "Public domain and openly licensed movies from archive.org",
       "version": "1.0.0",
       "author": "RetroidPocketFive",
-      "supportedTypes": ["movie"],
+      "supportedTypes": [
+        "movie"
+      ],
       "filename": "providers/internetarchive.js",
+      "enabled": true
+    },
+    {
+      "id": "videasy",
+      "name": "Videasy.ws",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/videasy.js",
+      "enabled": true
+    },
+    {
+      "id": "embedwave",
+      "name": "EmbedWave.cc",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/embedwave.js",
+      "enabled": true
+    },
+    {
+      "id": "nexa",
+      "name": "Nexa",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/nexa.js",
+      "enabled": true
+    },
+    {
+      "id": "pontv",
+      "name": "PonTv",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/pontv.js",
+      "enabled": true
+    },
+    {
+      "id": "movielair",
+      "name": "MovieLair",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/movielair.js",
+      "enabled": true
+    },
+    {
+      "id": "watched",
+      "name": "Watched.cx",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/watched.js",
+      "enabled": true
+    },
+    {
+      "id": "1waves",
+      "name": "1Waves",
+      "description": "Returns only publicly exposed direct HLS/MP4/DASH URLs; does not extract protected player streams.",
+      "version": "1.0.0",
+      "author": "RetroidPocketFive",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/1waves.js",
       "enabled": true
     }
   ]
